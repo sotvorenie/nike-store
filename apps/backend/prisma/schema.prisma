@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../server/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProductImagePosition {
+  CENTER
+  BOTTOM
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+}
+
+enum Gender {
+  MEN
+  WOMAN
+  UNISEX
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  name         String @db.VarChar(20)
+  login        String @unique @db.VarChar(20)
+  password     String @db.VarChar(255)
+  tokenVersion Int    @default(0) @map("token_version")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  likes     Like[]
+  cartItems CartItem[]
+  orders    Order[]
+
+  @@map("users")
+}
+
+model Like {
+  id   Int      @id @default(autoincrement())
+  date DateTime @default(now())
+
+  userId    Int @map("user_id")
+  productId Int @map("product_id")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@map("likes")
+}
+
+model CartItem {
+  id       Int      @id @default(autoincrement())
+  quantity Int      @default(1)
+  date     DateTime @default(now())
+
+  userId    Int @map("user_id")
+  variantId Int @map("variant_id")
+
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, variantId])
+  @@map("cart_items")
+}
+
+model Product {
+  id     Int     @id @default(autoincrement())
+  name   String  @db.VarChar(255)
+  slug   String  @unique @db.VarChar(60)
+  about  String? @db.Text
+  price  Float
+  gender Gender  @default(UNISEX)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  categoryId    Int?
+  productTypeId Int?
+  colorId       Int?
+
+  images      ProductImage[]
+  variants    ProductVariant[]
+  like        Like[]
+  category    Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  productType ProductType?     @relation(fields: [productTypeId], references: [id])
+  colors      Color[]
+
+  @@map("products")
+}
+
+model ProductImage {
+  id       Int                  @id @default(autoincrement())
+  url      String               @db.Text
+  position ProductImagePosition @default(CENTER)
+
+  productId Int     @map("product_id")
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_images")
+}
+
+model ProductVariant {
+  id          Int     @id @default(autoincrement())
+  size        Float
+  count       Int     @default(0)
+  isAvailable Boolean @default(false) @map("is_available")
+
+  productId Int        @map("product_id")
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems CartItem[]
+
+  @@unique([productId, size])
+  @@map("product_variants")
+}
+
+model Category {
+  id   Int    @id @default(autoincrement())
+  name String @unique @db.VarChar(255)
+  slug String @unique @db.VarChar(60)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  products    Product[]
+  productType ProductType[]
+
+  @@map("categories")
+}
+
+model ProductType {
+  id   Int    @id @default(autoincrement())
+  name String
+  slug String @unique @db.VarChar(60)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  products   Product[]
+  category   Category? @relation(fields: [categoryId], references: [id])
+  categoryId Int?
+
+  @@map("product_types")
+}
+
+model Color {
+  id   Int    @id @default(autoincrement())
+  name String
+  slug String @unique @db.VarChar(60)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  products Product[]
+
+  @@map("colors")
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  amount    Float
+  status    OrderStatus
+  paymentId String?
+
+  userId Int  @map("user_id")
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, paymentId])
+  @@map("orders")
+}

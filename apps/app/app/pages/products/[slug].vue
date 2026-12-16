@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import {ProductService} from "~/api/product/ProductService.ts";
+
+import DetailSimilar from "~/components/blocks/detail/DetailSimilar.vue";
+import DetailInfo from "~/components/blocks/detail/info/DetailInfo.vue";
+
+import PageTopSectionWithBreadcrumbs from "~/components/common/PageTopSectionWithBreadcrumbs.vue";
+
+import useUserStore from "~/stores/useUserStore.ts";
+const userStore = useUserStore();
+
+const route = useRoute()
+
+const slug = computed(() => {
+  const s = route.params.slug
+  return (Array.isArray(s) ? s[0] : s) ?? ''
+})
+
+const {
+  data: product,
+  refresh: refreshProduct,
+} = await useAsyncData(
+    () => `product-${slug.value}`,
+    () => ProductService.getProduct({slug: slug.value}),
+)
+
+if (!product.value) {
+  throw createError({ status: 404, statusText: 'Product not found' })
+}
+
+const pageTitle = computed(() => product.value?.name ?? '')
+useHead({title: pageTitle.value})
+
+const breadcrumbsLinks = computed(() => [
+  {
+    label: 'Home page',
+    href: '/',
+  },
+  {
+    label: 'New arrivals',
+    href: '/products',
+  },
+  {
+    label: pageTitle.value,
+  },
+])
+
+watch(
+    () => userStore.isLogged,
+    () => refreshProduct(),
+)
+</script>
+
+<template>
+
+  <div class="has-gap has-pb">
+    <PageTopSectionWithBreadcrumbs :breadcrumbs-links="breadcrumbsLinks"
+                                   size="small"
+                                   has-bottom-border
+    />
+
+    <DetailInfo class="-mt-15 lg:mt-0"/>
+
+    <DetailSimilar/>
+  </div>
+
+</template>

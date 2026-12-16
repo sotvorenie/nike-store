@@ -1,0 +1,149 @@
+@use 'helpers' as *;
+
+@media (min-width: 1920px) {
+  html {
+    font-size: calc(16px + (100vw - 1920px) * 0.001);
+  }
+}
+
+html, body, #__nuxt {
+  overflow-x: clip;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  height: 100%;
+  scroll-behavior: smooth;
+
+  &.is-lock {
+    overflow: hidden;
+    padding-right: var(--scrollbar-compensate, 0px);
+  }
+}
+
+body {
+  font-family: var(--font-family-base), sans-serif;
+  color: var(--dark);
+  background-color: var(--light);
+  display: flex;
+  flex-direction: column;
+
+  ::selection {
+    background-color: var(--red);
+  }
+
+  & *:not([class*="leading-"]) {
+    line-height: 1.2;
+  }
+}
+
+#__nuxt {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+main > div {
+  display: flex;
+  flex-direction: column;
+
+  &.has-gap {
+    gap: rem(100);
+  }
+
+  &.has-pb {
+    padding-bottom: rem(100);
+  }
+}
+
+h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 {
+  font-weight: 400;
+}
+h1, .h1 {
+  @include fluid-text(140, 80);
+}
+h2, .h2 {
+  @include fluid-text(120, 50);
+}
+h3, .h3 {
+  @include fluid-text(60, 40);
+}
+h4, .h4 {
+  font-size: rem(30);
+}
+h5, .h5 {
+  font-size: rem(24);
+}
+h6, .h6 {
+  font-size: rem(20);
+}
+
+a,
+button,
+label,
+input,
+textarea,
+select,
+svg * {
+  transition:
+          color var(--transition-duration),
+          background-color var(--transition-duration),
+          border-color var(--transition-duration),
+          opacity var(--transition-duration),
+          transform var(--transition-duration);
+}
+
+a {
+
+  @include hover() {
+    color: var(--red);
+  }
+}
+
+button {
+  cursor: pointer;
+
+  &[disabled] {
+    pointer-events: none;
+    opacity: .6;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.overflow-y-auto {
+  overflow-x: hidden;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--red) var(--gray-700);
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--gray-700);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--red);
+  border-radius: 8px;
+  border: 2px solid var(--gray-700);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--red);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-button {
+  display: none;
+}

@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:15
+    container_name: nike_db
+    restart: always
+    ports:
+      - "5436:5432"
+    environment:
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME}
+    volumes:
+      - app_postgres_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: sneaker_app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://${DATABASE_USER}:${DATABASE_PASSWORD}@db:5432/${DATABASE_NAME}
+    depends_on:
+      - db
+
+volumes:
+  app_postgres_data:
